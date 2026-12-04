@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한글 배우기 — Mi profesor personal de coreano</title>
+<style>
+:root{
+  --pink:#d96f98;
+  --pink-dark:#b8527b;
+  --pink2:#f8e4ed;
+  --pink3:#fdf2f7;
+  --ink:#332832;
+  --muted:#806f7a;
+  --paper:#fffafd;
+  --line:#f0dce6;
+  --ok:#27845b;
+  --ok-bg:#eaf7f0;
+  --warn:#b34d70;
+  --warn-bg:#fdf0f5;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:linear-gradient(135deg,#fff8fb,#f8edf4);
+  font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  color:var(--ink);
+  min-height:100vh;
+}
+main{max-width:960px;margin:26px auto;padding:16px}
+.app{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:26px;
+  padding:28px;
+  box-shadow:0 14px 45px #9b58701a;
+}
+header{text-align:center;margin-bottom:20px;position:relative}
+.logo{font-size:12px;letter-spacing:3px;color:var(--pink);font-weight:bold;text-transform:uppercase}
+.title{font-size:34px;margin:6px 0 4px;color:var(--ink)}
+.subtitle{color:var(--muted);margin:0;font-size:15px}
+.voice-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:10px;padding:5px 12px;border-radius:999px;
+  background:var(--paper);border:1px solid var(--line);
+  font-size:12px;color:var(--muted);
+}
+.voice-dot{width:8px;height:8px;border-radius:50%;background:#45b37e;display:inline-block}
+.voice-dot.fallback{background:#e59a3c}
+.speed-banner{
+  display:none;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:10px;padding:8px 14px;border-radius:12px;
+  background:var(--pink3);border:1px solid var(--pink);
+  color:var(--pink-dark);font-size:12.5px;font-weight:bold;
+}
+.speed-banner.active{display:flex}
+
+/* Navegación por pestañas */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:20px 0 24px}
+.tab{
+  border:1px solid var(--line);background:#fff;border-radius:999px;
+  padding:10px 16px;cursor:pointer;color:var(--muted);font-weight:bold;
+  font-size:13.5px;transition:all .18s ease;
+}
+.tab:hover{border-color:var(--pink);color:var(--pink)}
+.tab.active{background:var(--pink);color:#fff;border-color:var(--pink);box-shadow:0 4px 14px #d96f9838}
+.panel{display:none;animation:fadeIn .22s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Inputs y botones */
+.label{font-size:14px;font-weight:bold;margin:12px 0 8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.input-wrap{position:relative;display:flex;align-items:center}
+input[type="text"]{
+  width:100%;border:1.5px solid var(--line);border-radius:16px;
+  padding:16px 46px 16px 18px;font-size:24px;outline:none;color:var(--ink);
+  background:var(--paper);transition:all .18s;
+}
+input[type="text"]:focus{border-color:var(--pink);background:#fff;box-shadow:0 0 0 4px #d96f981c}
+.clear-btn{
+  position:absolute;right:12px;border:0;background:var(--pink2);color:var(--pink-dark);
+  width:30px;height:30px;border-radius:50%;cursor:pointer;font-weight:bold;font-size:14px;
+}
+button.primary,.action,.chip{
+  border:0;border-radius:13px;background:var(--pink);color:#fff;
+  padding:12px 17px;font-weight:bold;cursor:pointer;font-size:13.5px;
+  transition:all .15s ease;display:inline-flex;align-items:center;gap:6px;
+}
+button.primary:hover{background:var(--pink-dark);transform:translateY(-1px)}
+.action{background:var(--pink2);color:#9f496d}
+.action:hover{background:#f3d4e3}
+.chip{
+  background:#fff;border:1px solid var(--line);color:var(--ink);
+  padding:7px 13px;border-radius:999px;font-size:14px;font-weight:normal;
+}
+.chip:hover{border-color:var(--pink);background:var(--pink3);color:var(--pink-dark)}
+.buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;align-items:center}
+
+/* Teclado Hangul 2-Set Virtual */
+.kbd-box{
+  margin-top:14px;background:var(--paper);border:1px solid var(--line);
+  border-radius:18px;padding:14px;display:none;
+}
+.kbd-box.open{display:block}
+.kbd-row{display:flex;justify-content:center;gap:6px;margin-bottom:6px;flex-wrap:nowrap}
+.key{
+  flex:1;max-width:56px;min-width:28px;height:44px;border-radius:10px;
+  border:1px solid var(--line);background:#fff;color:var(--ink);
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 2px 0 var(--line);user-select:none;padding:2px;
+}
+.key:active{transform:translateY(2px);box-shadow:none;background:var(--pink2)}
+.key b{font-size:17px;line-height:1.1}
+.key small{font-size:9.5px;color:var(--muted);text-transform:uppercase}
+.key.vowel b{color:var(--pink-dark)}
+.key.special{max-width:95px;background:var(--pink2);color:#9f496d;font-size:12px;font-weight:bold}
+.key.special.active-shift{background:var(--pink);color:#fff}
+.key.space{max-width:210px;flex:3}
+
+/* Cajas de resultado */
+.result{
+  margin-top:18px;background:var(--paper);border:1px solid var(--line);
+  border-radius:18px;padding:20px;
+}
+.big{font-size:42px;text-align:center;margin:4px 0;font-weight:bold;letter-spacing:1px}
+.pron-compare{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:12px;margin:14px 0;
+}
+.pron-card{
+  background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:13px 15px;text-align:center;
+}
+.pron-card .tag{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:bold}
+.pron-card .val{font-size:20px;font-weight:bold;color:var(--pink-dark);margin-top:4px}
+.pron-card .sub{font-size:13px;color:var(--ink);margin-top:2px}
+.muted{text-align:center;color:var(--muted);font-size:13px}
+
+/* Bloques de sílabas */
+.syllables{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.syllable{
+  background:#fff;border:1.5px solid var(--line);border-radius:15px;
+  padding:12px 15px;text-align:center;min-width:105px;cursor:pointer;
+  transition:all .15s;position:relative;
+}
+.syllable:hover{border-color:var(--pink);transform:translateY(-2px);box-shadow:0 6px 16px #d96f9822}
+.syllable .spk-mini{position:absolute;top:6px;right:8px;font-size:11px;color:var(--pink)}
+.syllable b{display:block;font-size:30px;color:var(--ink);margin-bottom:4px}
+.syllable .jamo-breakdown{
+  display:flex;justify-content:center;gap:4px;font-size:12px;margin:4px 0;
+}
+.jamo-pill{padding:2px 6px;border-radius:6px;background:var(--pink2);color:#874662;font-weight:bold}
+.jamo-pill.v{background:#fceef5;color:var(--pink-dark)}
+.jamo-pill.t{background:#f3e8f8;color:#6e4985}
+.syllable small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+
+.note{background:#fff;border-left:4px solid var(--pink);padding:13px 15px;border-radius:10px;margin:10px 0;line-height:1.55;font-size:14px}
+.note.rule-badge{background:var(--pink3);border-left-color:var(--pink-dark)}
+
+/* Grids de Hangul */
+.subtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{
+  background:#fff;border:1px solid var(--line);border-radius:15px;
+  padding:13px 10px;text-align:center;cursor:pointer;transition:all .15s;position:relative;
+}
+.tile:hover{border-color:var(--pink);background:var(--paper);transform:translateY(-2px)}
+.tile.selected{border:2px solid var(--pink);background:var(--pink3)}
+.tile strong{font-size:28px;display:block;color:var(--ink)}
+.tile span{font-size:13px;color:var(--pink-dark);font-weight:bold;display:block;margin-top:2px}
+.tile em{font-style:normal;font-size:11px;color:var(--muted);display:block;margin-top:3px}
+.detail-drawer{
+  background:var(--paper);border:1px solid var(--line);border-radius:16px;
+  padding:16px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
+}
+
+/* Constructor de bloques silábicos */
+.builder-box{
+  margin-top:24px;background:var(--paper);border:1px solid var(--line);
+  border-radius:20px;padding:20px;
+}
+.builder-grid{display:grid;grid-template-columns:1fr 180px;gap:18px;align-items:center}
+@media(max-width:650px){.builder-grid{grid-template-columns:1fr}}
+.builder-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+select{
+  width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);font-size:15px;outline:none;cursor:pointer;
+}
+select:focus{border-color:var(--pink)}
+.builder-preview{
+  background:#fff;border:2px dashed var(--pink);border-radius:18px;
+  padding:16px;text-align:center;
+}
+.builder-preview .char{font-size:56px;font-weight:bold;line-height:1.1;color:var(--ink)}
+
+/* Reglas interactivas */
+.rule-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:18px;
+  padding:18px;margin-bottom:14px;
+}
+.rule-card h3{margin:0 0 8px;color:var(--pink-dark);font-size:17px}
+.rule-examples{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.ex-btn{
+  background:#fff;border:1px solid var(--line);border-radius:12px;
+  padding:9px 13px;cursor:pointer;text-align:left;transition:all .15s;
+}
+.ex-btn:hover{border-color:var(--pink);background:var(--pink3)}
+.ex-btn b{font-size:17px;color:var(--ink)}
+.ex-btn span{display:block;font-size:12px;color:var(--pink-dark);margin-top:2px}
+
+/* Practicar (Quiz) */
+.stats-bar{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  background:var(--paper);border:1px solid var(--line);border-radius:15px;
+  padding:12px 16px;margin-bottom:14px;
+}
+.progress-track{width:100%;height:8px;background:var(--pink2);border-radius:999px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;background:var(--pink);width:0%;transition:width .3s ease}
+.quizbox{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px}
+.choice{
+  display:block;width:100%;text-align:left;margin:8px 0;background:#fff;
+  border:1.5px solid var(--line);padding:13px 16px;border-radius:13px;
+  cursor:pointer;font-size:15px;color:var(--ink);transition:all .15s;
+}
+.choice:hover:not(:disabled){border-color:var(--pink);background:var(--pink3)}
+.choice.correct{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);font-weight:bold}
+.choice.wrong{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.feedback{font-weight:bold;margin-top:12px;line-height:1.5}
+
+/* Laboratorio Escuchar y Pronunciar */
+.phrase-card{
+  background:#fff;border:1px solid var(--line);border-radius:16px;
+  padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;
+  align-items:center;flex-wrap:wrap;gap:12px;
+}
+.phrase-card.active-phrase{border:2px solid var(--pink);background:var(--paper)}
+.sim-syllables{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.sim-pill{padding:6px 11px;border-radius:10px;font-size:20px;font-weight:bold}
+.sim-pill.match{background:var(--ok-bg);color:var(--ok);border:1px solid #b8e3cd}
+.sim-pill.miss{background:var(--warn-bg);color:var(--warn);border:1px solid #f0c2d3}
+
+/* Micrófono pulsando */
+.mic-recording{animation:pulseMic 1.2s infinite;background:#c93b6b !important}
+@keyframes pulseMic{
+  0%{box-shadow:0 0 0 0 #d96f9877}
+  70%{box-shadow:0 0 0 12px #d96f9800}
+  100%{box-shadow:0 0 0 0 #d96f9800}
+}
+
+.small{font-size:13px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0 0}
+@media(max-width:600px){
+  .app{padding:16px}
+  .title{font-size:27px}
+  .big{font-size:34px}
+  .key{height:40px;min-width:24px}
+  .key b{font-size:15px}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="app">
+    <header>
+      <div class="logo">TU ESPACIO DE APRENDIZAJE</div>
+      <h1 class="title">한글 배우기</h1>
+      <p class="subtitle">Mi profesor personal de coreano ♡</p>
+      <div class="voice-badge" id="voiceStatus">
+        <span class="voice-dot" id="voiceDot"></span>
+        <span id="voiceStatusText">Comprobando voz coreana…</span>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="word">🔍 Analizar palabra</button>
+      <button class="tab" data-tab="hangul">🔤 Hangul</button>
+      <button class="tab" data-tab="rules">📘 Reglas de pronunciación</button>
+      <button class="tab" data-tab="practice">🎯 Practicar</button>
+      <button class="tab" data-tab="lab">🎙️ Escuchar y pronunciar</button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 1: ANALIZAR PALABRA                               -->
+    <!-- ========================================================= -->
+    <section class="panel active" id="word">
+      <div class="label">
+        <label for="korean">Escribe una palabra o frase en coreano</label>
+        <button type="button" class="action" id="toggleKbd" style="padding:6px 12px;font-size:12.5px">⌨️ Teclado Hangul 2-Set</button>
+      </div>
+
+      <div class="input-wrap">
+        <input type="text" id="korean" value="안녕하세요" placeholder="예: 어머니, 한국어, 사랑해요" autocomplete="off">
+        <button type="button" class="clear-btn" id="clearInput" title="Limpiar">✕</button>
+      </div>
+
+      <!-- Teclado Virtual Hangul 2-Set -->
+      <div class="kbd-box" id="hangulKeyboard">
+        <div class="small" style="text-align:center;margin-bottom:8px">
+          Teclado Hangul 2-Set — Compone bloques silábicos automáticamente
+        </div>
+        <div id="kbdRows"></div>
+      </div>
+
+      <!-- Chips de ejemplo -->
+      <div style="margin-top:10px">
+        <span class="small" style="display:block;margin-bottom:6px">Ejemplos rápidos (haz clic para analizar):</span>
+        <div style="display:flex;gap:7px;flex-wrap:wrap" id="exampleChips"></div>
+      </div>
+
+      <!-- Botones principales -->
+      <div class="buttons">
+        <button type="button" class="primary" id="analyze">🔍 Analizar pronunciación</button>
+        <button type="button" class="action" id="listenNormal">▶ Escuchar normal (0.95x)</button>
+        <button type="button" class="action" id="listenSlow">🐢 Escuchar despacio (0.42x)</button>
+      </div>
+      <div class="speed-banner" id="wordSpeedBanner" aria-live="polite">
+        <span id="wordSpeedText">🐢 Modo lento activo (0.42x · sílaba a sílaba)</span>
+        <button type="button" class="chip" id="stopAudioWord" style="padding:4px 10px;font-size:12px">⏹ Detener</button>
+      </div>
+
+      <!-- Resultado del análisis fonético -->
+      <div id="output" class="result" aria-live="polite"></div>
+
+      <!-- Práctica oral directa con micrófono -->
+      <div class="result" style="margin-top:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div>
+            <b>🎙️ Ahora te toca a ti: lectura en voz alta</b>
+            <p class="small" style="margin:3px 0 0">Escucha el modelo y lee la palabra o frase en voz alta para comparar sílaba por sílaba.</p>
+          </div>
+          <div class="buttons" style="margin-top:0">
+            <button type="button" class="primary" id="speakRead">🎙️ Hablar ahora</button>
+            <button type="button" class="action" id="stopRead">Detener</button>
+          </div>
+        </div>
+        <div id="speechResult" style="margin-top:14px" aria-live="polite">
+          <div class="small">Pulsa <b>"Hablar ahora"</b> y pronuncia en coreano cerca del micrófono.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 2: HANGUL INTERACTIVO + CONSTRUCTOR DE SÍLABAS    -->
+    <!-- ========================================================= -->
+    <section class="panel" id="hangul">
+      <h2 style="margin-top:0">El alfabeto Hangul (한글)</h2>
+      <p class="small">Haz clic en cualquier letra para escuchar su sonido, ver su tecla del teclado 2-Set y practicar con una palabra de ejemplo.</p>
+
+      <!-- Visor interactivo de letra seleccionada -->
+      <div class="detail-drawer" id="letterDrawer">
+        <div style="display:flex;align-items:center;gap:16px">
+          <div style="font-size:48px;font-weight:bold;color:var(--pink-dark);background:#fff;border:1px solid var(--line);width:76px;height:76px;border-radius:18px;display:flex;align-items:center;justify-content:center" id="drawerChar">ㄱ</div>
+          <div>
+            <div style="font-weight:bold;font-size:17px" id="drawerTitle">ㄱ — Giyeok (g / k suave)</div>
+            <div class="small" id="drawerTip" style="color:var(--ink);margin-top:3px">Suena como una "g" suave al inicio o entre vocales, y como "k" corta al final.</div>
+            <div class="small" id="drawerExample" style="margin-top:4px">Tecla 2-Set: <b>R</b> · Ejemplo: <b>가수</b> (gasu — cantante)</div>
+          </div>
+        </div>
+        <div class="buttons" style="margin-top:0">
+          <button type="button" class="primary" id="drawerSpeakChar">▶ Letra</button>
+          <button type="button" class="action" id="drawerSpeakEx">▶ Ejemplo</button>
+        </div>
+      </div>
+
+      <div class="subtabs">
+        <button type="button" class="tab active" data-hcat="basicC">Consonantes básicas (14)</button>
+        <button type="button" class="tab" data-hcat="doubleC">Consonantes dobles (5)</button>
+        <button type="button" class="tab" data-hcat="basicV">Vocales básicas (10)</button>
+        <button type="button" class="tab" data-hcat="compV">Vocales compuestas (11)</button>
+      </div>
+
+      <div class="grid" id="hangulGrid"></div>
+
+      <!-- Constructor de Bloques Silábicos -->
+      <div class="builder-box">
+        <h3 style="margin:0 0 6px;color:var(--pink-dark)">🧩 Constructor de Bloques Silábicos</h3>
+        <p class="small" style="margin-top:0">En Hangul las letras se agrupan en bloques. Elige una consonante inicial, una vocal y opcionalmente un <i>batchim</i> (consonante final).</p>
+        <div class="builder-grid">
+          <div class="builder-controls">
+            <div>
+              <label class="small" style="font-weight:bold;display:block;margin-bottom:4px">1. Consonante inicial (초성)</label>
+              <select id="bCho"></select>
+            </div>
+            <div>
+              <label class="small" style="font-weight:bold;display:block;margin-bottom:4px">2. Vocal medial (중성)</label>
+              <select id="bJung"></select>
+            </div>
+            <div>
+              <label class="small" style="font-weight:bold;display:block;margin-bottom:4px">3. Batchim final (종성)</label>
+              <select id="bJong"></select>
+            </div>
+          </div>
+          <div class="builder-preview">
+            <div class="small" id="bStructure">Bloque C + V</div>
+            <div class="char" id="bChar">한</div>
+            <div style="font-weight:bold;color:var(--pink-dark);margin:4px 0" id="bRoman">han</div>
+            <div style="display:flex;gap:6px;justify-content:center;margin-top:8px">
+              <button type="button" class="primary" id="bSpeak" style="padding:8px 12px;font-size:12.5px">▶ Oír</button>
+              <button type="button" class="action" id="bSend" style="padding:8px 12px;font-size:12.5px">Analizar ↗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 3: REGLAS DE PRONUNCIACIÓN                        -->
+    <!-- ========================================================= -->
+    <section class="panel" id="rules">
+      <h2 style="margin-top:0">Reglas esenciales de pronunciación</h2>
+      <p class="small">Haz clic en cualquier ejemplo para escuchar cómo suena realmente y comparar cómo se escribe frente a cómo se pronuncia.</p>
+      <div id="rulesContainer"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 4: PRACTICAR (BANCO DINÁMICO DE EJERCICIOS)       -->
+    <!-- ========================================================= -->
+    <section class="panel" id="practice">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <div>
+          <h2 style="margin:0">Práctica interactiva</h2>
+          <p class="small" style="margin:2px 0 0">Entrena lectura, reglas fonéticas, teclado 2-Set y comprensión auditiva.</p>
+        </div>
+        <div class="subtabs" style="margin:0">
+          <button type="button" class="tab active" data-qtype="all">Mixto</button>
+          <button type="button" class="tab" data-qtype="letter">Letras</button>
+          <button type="button" class="tab" data-qtype="phonetic">Pronunciación real</button>
+          <button type="button" class="tab" data-qtype="keyboard">Teclado 2-Set</button>
+          <button type="button" class="tab" data-qtype="dictation">Dictado 🔊</button>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div>
+          <span class="small">Aciertos: <b id="statScore" style="color:var(--ok)">0 / 0</b></span> ·
+          <span class="small">Racha: <b id="statStreak" style="color:var(--pink-dark)">0 🔥</b></span>
+        </div>
+        <div class="small" id="statLevel">Nivel: Aprendiz Hangul</div>
+        <div class="progress-track"><div class="progress-fill" id="statBar"></div></div>
+      </div>
+
+      <div class="quizbox" id="quizArea"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 5: ESCUCHAR Y PRONUNCIAR (LABORATORIO GUIADO)     -->
+    <!-- ========================================================= -->
+    <section class="panel" id="lab">
+      <h2 style="margin-top:0">Laboratorio: Escuchar y pronunciar</h2>
+      <p class="small">Selecciona un tema, escucha el modelo a velocidad normal o lenta y practica tu pronunciación con evaluación instantánea.</p>
+
+      <div class="subtabs" id="labCategories"></div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;align-items:start">
+        <div id="labPhraseList"></div>
+
+        <!-- Estudio activo -->
+        <div class="result" style="margin-top:0;position:sticky;top:16px" id="labStudio">
+          <div class="muted" id="labCatLabel">SALUDOS</div>
+          <div class="big" id="labTargetKr">안녕하세요</div>
+          <div style="text-align:center;color:var(--pink-dark);font-weight:bold;font-size:18px" id="labTargetPron">an-nyeong-ha-se-yo</div>
+          <div style="text-align:center;color:var(--muted);font-size:14px;margin-top:4px" id="labTargetEs">"Hola / Buenos días (formal)"</div>
+
+          <div class="buttons" style="justify-content:center;margin-top:16px">
+            <button type="button" class="action" id="labPlayNormal">▶ Normal (0.95x)</button>
+            <button type="button" class="action" id="labPlaySlow">🐢 Lento (0.42x)</button>
+            <button type="button" class="primary" id="labMicBtn">🎙️ Pronunciar</button>
+          </div>
+          <div class="speed-banner" id="labSpeedBanner" aria-live="polite">
+            <span id="labSpeedText">🐢 Modo lento activo (0.42x · sílaba a sílaba)</span>
+            <button type="button" class="chip" id="stopAudioLab" style="padding:4px 10px;font-size:12px">⏹ Detener</button>
+          </div>
+
+          <div id="labFeedback" style="margin-top:16px" aria-live="polite">
+            <div class="note" id="labTipBox">💡 Consejo: Mantén un ritmo uniforme y sube ligeramente la entonación en "요".</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>Hecho para estudiar coreano ♡ · Guarda este archivo y ábrelo en tu navegador.</footer>
+  </div>
+</main>
+
+<script>
+// ============================================================================
+// 1. TABLAS UNICODE HANGUL Y DATOS LINGÜÍSTICOS
+// ============================================================================
+const L = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const V = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+const T = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+
+const L_NAMES = {
+  'ㄱ':'g/k','ㄲ':'kk','ㄴ':'n','ㄷ':'d/t','ㄸ':'tt','ㄹ':'r/l','ㅁ':'m','ㅂ':'b/p','ㅃ':'pp',
+  'ㅅ':'s','ㅆ':'ss','ㅇ':'muda','ㅈ':'j','ㅉ':'jj','ㅊ':'ch','ㅋ':'k asp.','ㅌ':'t asp.','ㅍ':'p asp.','ㅎ':'h/j'
+};
+const V_NAMES = {
+  'ㅏ':'a','ㅐ':'ae (e)','ㅑ':'ya','ㅒ':'yae (ye)','ㅓ':'eo (o ab.)','ㅔ':'e','ㅕ':'yeo','ㅖ':'ye',
+  'ㅗ':'o','ㅘ':'wa','ㅙ':'wae','ㅚ':'we','ㅛ':'yo','ㅜ':'u','ㅝ':'wo','ㅞ':'we','ㅟ':'wi','ㅠ':'yu','ㅡ':'eu','ㅢ':'ui','ㅣ':'i'
+};
+const T_NAMES = {
+  '':'','ㄱ':'k','ㄲ':'k','ㄳ':'k','ㄴ':'n','ㄵ':'n','ㄶ':'n','ㄷ':'t','ㄹ':'l','ㄺ':'k','ㄻ':'m',
+  'ㄼ':'l/p','ㄽ':'l','ㄾ':'l','ㄿ':'p','ㅀ':'l','ㅁ':'m','ㅂ':'p','ㅄ':'p','ㅅ':'t','ㅆ':'t',
+  'ㅇ':'ng','ㅈ':'t','ㅊ':'t','ㅋ':'k','ㅌ':'t','ㅍ':'p','ㅎ':'t'
+};
+
+// Romanización revisada base
+const LR_LIT = {'ㄱ':'g','ㄲ':'kk','ㄴ':'n','ㄷ':'d','ㄸ':'tt','ㄹ':'r','ㅁ':'m','ㅂ':'b','ㅃ':'pp','ㅅ':'s','ㅆ':'ss','ㅇ':'','ㅈ':'j','ㅉ':'jj','ㅊ':'ch','ㅋ':'k','ㅌ':'t','ㅍ':'p','ㅎ':'h'};
+const VR_LIT = {'ㅏ':'a','ㅐ':'ae','ㅑ':'ya','ㅒ':'yae','ㅓ':'eo','ㅔ':'e','ㅕ':'yeo','ㅖ':'ye','ㅗ':'o','ㅘ':'wa','ㅙ':'wae','ㅚ':'oe','ㅛ':'yo','ㅜ':'u','ㅝ':'wo','ㅞ':'we','ㅟ':'wi','ㅠ':'yu','ㅡ':'eu','ㅢ':'ui','ㅣ':'i'};
+const TR_LIT = {'':'','ㄱ':'k','ㄲ':'k','ㄳ':'k','ㄴ':'n','ㄵ':'n','ㄶ':'n','ㄷ':'t','ㄹ':'l','ㄺ':'k','ㄻ':'m','ㄼ':'l','ㄽ':'l','ㄾ':'l','ㄿ':'p','ㅀ':'l','ㅁ':'m','ㅂ':'p','ㅄ':'p','ㅅ':'t','ㅆ':'t','ㅇ':'ng','ㅈ':'t','ㅊ':'t','ㅋ':'k','ㅌ':'t','ㅍ':'p','ㅎ':'t'};
+
+// Ejemplos rápidos para Analizar Palabra
+const QUICK_EXAMPLES = [
+  { kr:'어머니', es:'Madre / Mamá' },
+  { kr:'안녕하세요', es:'Hola (formal)' },
+  { kr:'한국어', es:'Idioma coreano' },
+  { kr:'감사합니다', es:'Muchas gracias' },
+  { kr:'학교', es:'Escuela' },
+  { kr:'친구', es:'Amigo/a' },
+  { kr:'사랑해요', es:'Te quiero' },
+  { kr:'맛있어요', es:'Está delicioso' },
+  { kr:'좋다', es:'Ser bueno' },
+  { kr:'같이', es:'Juntos' }
+];
+
+// Datos completos del alfabeto Hangul
+const HANGUL_DATA = {
+  basicC: [
+    { ch:'ㄱ', name:'Giyeok', sound:'g / k suave', key:'R', ex:'가수', exTr:'gasu (cantante)', tip:'Al inicio suena como "k/g" suave sin aire; entre vocales como "g" de gato.' },
+    { ch:'ㄴ', name:'Nieun', sound:'n', key:'S', ex:'나무', exTr:'namu (árbol)', tip:'Igual que la "n" del español.' },
+    { ch:'ㄷ', name:'Digeut', sound:'d / t suave', key:'E', ex:'다리', exTr:'dari (pierna/puente)', tip:'Entre "d" suave y "t" sin aire.' },
+    { ch:'ㄹ', name:'Rieul', sound:'r suave / l', key:'F', ex:'라면', exTr:'ramyeon (fideos)', tip:'Entre vocales suena como la "r" suave de "cara"; al final de sílaba como "l".' },
+    { ch:'ㅁ', name:'Mieum', sound:'m', key:'A', ex:'모자', exTr:'moja (sombrero)', tip:'Igual que la "m" española.' },
+    { ch:'ㅂ', name:'Bieup', sound:'b / p suave', key:'Q', ex:'바다', exTr:'bada (mar)', tip:'Sonido labial suave entre "b" y "p" sin expulsar aire.' },
+    { ch:'ㅅ', name:'Siot', sound:'s / sh', key:'T', ex:'사과', exTr:'sagwa (manzana)', tip:'Como "s" suave; delante de ㅣ (시) suena parecido a "shi".' },
+    { ch:'ㅇ', name:'Ieung', sound:'muda / ng', key:'D', ex:'아이', exTr:'ai (niño)', tip:'Al inicio de sílaba NO suena; al final (batchim) suena "ng" nasal.' },
+    { ch:'ㅈ', name:'Jieut', sound:'j / ch suave', key:'W', ex:'지도', exTr:'jido (mapa)', tip:'Suena entre "y" (yo) y "ch" suave.' },
+    { ch:'ㅊ', name:'Chieut', sound:'ch aspirada', key:'C', ex:'치즈', exTr:'chijeu (queso)', tip:'Como "ch" española pero soltando bastante aire.' },
+    { ch:'ㅋ', name:'Kieuk', sound:'k aspirada', key:'Z', ex:'커피', exTr:'keopi (café)', tip:'Como "k" pero con una ráfaga marcada de aire.' },
+    { ch:'ㅌ', name:'Tieut', sound:'t aspirada', key:'X', ex:'토마토', exTr:'tomato (tomate)', tip:'Como "t" soltando aire explosivo.' },
+    { ch:'ㅍ', name:'Pieup', sound:'p aspirada', key:'V', ex:'포도', exTr:'podo (uva)', tip:'Como "p" soltando aire.' },
+    { ch:'ㅎ', name:'Hieut', sound:'h / j suave', key:'G', ex:'하늘', exTr:'haneul (cielo)', tip:'Como la "h" inglesa de "hello" o una "j" muy suave.' }
+  ],
+  doubleC: [
+    { ch:'ㄲ', name:'Ssanggiyeok', sound:'kk (tensa)', key:'Shift + R', ex:'꽃', exTr:'kkot (flor)', tip:'Tensa la garganta y pronuncia una "k" seca sin soltar aire.' },
+    { ch:'ㄸ', name:'Ssangdigeut', sound:'tt (tensa)', key:'Shift + E', ex:'딸기', exTr:'ttalgi (fresa)', tip:'Como una "t" fuerte y firme sin aire.' },
+    { ch:'ㅃ', name:'Ssangbieup', sound:'pp (tensa)', key:'Shift + Q', ex:'빵', exTr:'ppang (pan)', tip:'Como una "p" firme y seca.' },
+    { ch:'ㅆ', name:'Ssangsiot', sound:'ss (tensa)', key:'Shift + T', ex:'쓰다', exTr:'sseuda (escribir)', tip:'Una "s" más intensa y silbante.' },
+    { ch:'ㅉ', name:'Ssangjieut', sound:'jj (tensa)', key:'Shift + W', ex:'짜다', exTr:'jjada (salado)', tip:'Una "ch" rápida y tensa sin aire.' }
+  ],
+  basicV: [
+    { ch:'ㅏ', name:'A', sound:'a', key:'K', ex:'아빠', exTr:'appa (papá)', tip:'Palito vertical con trazo hacia la derecha: suena "a".' },
+    { ch:'ㅑ', name:'Ya', sound:'ya', key:'I', ex:'야구', exTr:'yagu (béisbol)', tip:'Dos palitos a la derecha añaden "y": suena "ya".' },
+    { ch:'ㅓ', name:'Eo', sound:'o abierta', key:'J', ex:'어머니', exTr:'eomeoni (madre)', tip:'Pon boca de "o" y pronuncia una "a/o" abierta desde la garganta.' },
+    { ch:'ㅕ', name:'Yeo', sound:'yo abierta', key:'U', ex:'여자', exTr:'yeoja (mujer)', tip:'Igual que ㅓ pero empezando con "y".' },
+    { ch:'ㅗ', name:'O', sound:'o cerrada', key:'H', ex:'오리', exTr:'ori (pato)', tip:'Redondea bien los labios como una "o" cerrada.' },
+    { ch:'ㅛ', name:'Yo', sound:'yo', key:'Y', ex:'요리', exTr:'yori (cocina)', tip:'Dos palitos hacia arriba: "yo".' },
+    { ch:'ㅜ', name:'U', sound:'u', key:'N', ex:'우유', exTr:'uyu (leche)', tip:'Trazo horizontal con palito abajo: igual a nuestra "u".' },
+    { ch:'ㅠ', name:'Yu', sound:'yu', key:'B', ex:'유리', exTr:'yuri (vidrio)', tip:'Dos palitos hacia abajo: "yu".' },
+    { ch:'ㅡ', name:'Eu', sound:'u sonriente', key:'M', ex:'으뜸', exTr:'eutteum (el mejor)', tip:'Estira los labios como sonriendo y di "u" sin redondear la boca.' },
+    { ch:'ㅣ', name:'I', sound:'i', key:'L', ex:'이름', exTr:'ireum (nombre)', tip:'Línea vertical recta: igual que la "i" española.' }
+  ],
+  compV: [
+    { ch:'ㅐ', name:'Ae', sound:'e', key:'O', ex:'개', exTr:'gae (perro)', tip:'En coreano moderno suena prácticamente igual que "e".' },
+    { ch:'ㅒ', name:'Yae', sound:'ye', key:'Shift + O', ex:'얘기', exTr:'yaegi (charla)', tip:'Suena "ye".' },
+    { ch:'ㅔ', name:'E', sound:'e', key:'P', ex:'네', exTr:'ne (sí)', tip:'Igual que la "e" española.' },
+    { ch:'ㅖ', name:'Ye', sound:'ye', key:'Shift + P', ex:'예쁘다', exTr:'yeppeuda (bonito)', tip:'Suena "ye".' },
+    { ch:'ㅘ', name:'Wa', sound:'wa / ua', key:'H + K', ex:'과일', exTr:'gwail (fruta)', tip:'Combina ㅗ + ㅏ = "ua".' },
+    { ch:'ㅙ', name:'Wae', sound:'we / ue', key:'H + O', ex:'왜', exTr:'wae (¿por qué?)', tip:'Combina ㅗ + ㅐ = "ue".' },
+    { ch:'ㅚ', name:'Oe', sound:'we / ue', key:'H + L', ex:'외국', exTr:'oeguk (extranjero)', tip:'Se pronuncia "ue" en el habla actual.' },
+    { ch:'ㅝ', name:'Wo', sound:'wo / uo', key:'N + J', ex:'뭐', exTr:'mwo (¿qué?)', tip:'Combina ㅜ + ㅓ = "uo".' },
+    { ch:'ㅞ', name:'We', sound:'we / ue', key:'N + P', ex:'웨이터', exTr:'weiteo (mesero)', tip:'Combina ㅜ + ㅔ = "ue".' },
+    { ch:'ㅟ', name:'Wi', sound:'wi / ui', key:'N + L', ex:'위', exTr:'wi (arriba)', tip:'Combina ㅜ + ㅣ = "ui".' },
+    { ch:'ㅢ', name:'Ui', sound:'ui / e', key:'M + L', ex:'의사', exTr:'uisa (médico)', tip:'Desliza rápido de ㅡ (eu) hacia ㅣ (i).' }
+  ]
+};
+
+// ============================================================================
+// 2. MOTOR FONÉTICO REAL DEL COREANO (DESCOMPOSICIÓN + REGLAS DE CAMBIO)
+// ============================================================================
+function decomposeChar(ch) {
+  const code = ch.charCodeAt(0) - 0xAC00;
+  if (code < 0 || code > 11171) return null;
+  const li = Math.floor(code / 588);
+  const vi = Math.floor((code % 588) / 28);
+  const ti = code % 28;
+  return {
+    char: ch,
+    li, vi, ti,
+    l: L[li],
+    v: V[vi],
+    t: T[ti],
+    litRoman: LR_LIT[L[li]] + VR_LIT[V[vi]] + TR_LIT[T[ti]]
+  };
+}
+
+function composeChar(li, vi, ti = 0) {
+  return String.fromCharCode(0xAC00 + (li * 588) + (vi * 28) + ti);
+}
+
+// Aplica reglas fonéticas reales entre sílabas consecutivas
+function analyzeKoreanPhrase(text) {
+  const chars = Array.from(text);
+  const syllables = chars.map(decomposeChar);
+  const validIndices = [];
+  syllables.forEach((s, idx) => { if (s) validIndices.push(idx); });
+
+  // Copia mutable de índices fonéticos para calcular pronunciación real
+  const phon = syllables.map(s => s ? { li: s.li, vi: s.vi, ti: s.ti } : null);
+  const triggeredRules = [];
+
+  // Mapas de índices
+  // L: 0:ㄱ, 1:ㄲ, 2:ㄴ, 3:ㄷ, 4:ㄸ, 5:ㄹ, 6:ㅁ, 7:ㅂ, 8:ㅃ, 9:ㅅ, 10:ㅆ, 11:ㅇ, 12:ㅈ, 13:ㅉ, 14:ㅊ, 15:ㅋ, 16:ㅌ, 17:ㅍ, 18:ㅎ
+  // T: 0:'', 1:ㄱ, 2:ㄲ, 3:ㄳ, 4:ㄴ, 5:ㄵ, 6:ㄶ, 7:ㄷ, 8:ㄹ, 9:ㄺ, 10:ㄻ, 11:ㄼ, 12:ㄽ, 13:ㄾ, 14:ㄿ, 15:ㅀ, 16:ㅁ, 17:ㅂ, 18:ㅄ, 19:ㅅ, 20:ㅆ, 21:ㅇ, 22:ㅈ, 23:ㅊ, 24:ㅋ, 25:ㅌ, 26:ㅍ, 27:ㅎ
+  const T_TO_L_SINGLE = {
+    1:0, 2:1, 4:2, 7:3, 8:5, 16:6, 17:7, 19:9, 20:10, 22:12, 23:14, 24:15, 25:16, 26:17
+  };
+  // Batchim doble: [consonante que queda en T, consonante que salta a L]
+  const T_DOUBLE_SPLIT = {
+    3:[1,10],  // ㄳ -> ㄱ + ㅆ
+    5:[4,12],  // ㄵ -> ㄴ + ㅈ
+    10:[8,6],  // ㄻ -> ㄹ + ㅁ
+    11:[8,7],  // ㄼ -> ㄹ + ㅂ
+    12:[8,10], // ㄽ -> ㄹ + ㅆ
+    13:[8,16], // ㄾ -> ㄹ + ㅌ
+    14:[8,17], // ㄿ -> ㄹ + ㅍ
+    18:[17,10] // ㅄ -> ㅂ + ㅆ
+  };
+
+  for (let i = 0; i < phon.length - 1; i++) {
+    const cur = phon[i];
+    const nxt = phon[i + 1];
+    if (!cur || !nxt || cur.ti === 0) continue;
+
+    const cChar = chars[i];
+    const nChar = chars[i + 1];
+
+    // 1. Palatalización: batchim ㄷ(7) o ㅌ(25) + vocal ㅣ(20) con ㅇ(11) inicial -> 지 / 치
+    if ((cur.ti === 7 || cur.ti === 25) && nxt.li === 11 && nxt.vi === 20) {
+      nxt.li = cur.ti === 7 ? 12 : 14; // ㅈ o ㅊ
+      cur.ti = 0;
+      triggeredRules.push(`<b>Palatalización (구개음화):</b> en <b>${cChar}${nChar}</b>, la consonante final ${T[syllables[i].ti]} ante 이 pasa a sonar como "${L[nxt.li]}".`);
+      continue;
+    }
+
+    // 2. Aspiración con ㅎ (히읗 축약):
+    // Batchim ㅎ(27), ㄶ(6), ㅀ(15) + ㄱ(0), ㄷ(3), ㅈ(12) -> ㅋ(15), ㅌ(16), ㅊ(14)
+    if ((cur.ti === 27 || cur.ti === 6 || cur.ti === 15) && (nxt.li === 0 || nxt.li === 3 || nxt.li === 12)) {
+      const aspMap = { 0:15, 3:16, 12:14 };
+      nxt.li = aspMap[nxt.li];
+      if (cur.ti === 27) cur.ti = 0;
+      if (cur.ti === 6) cur.ti = 4;  // queda ㄴ
+      if (cur.ti === 15) cur.ti = 8; // queda ㄹ
+      triggeredRules.push(`<b>Aspiración (격음화):</b> en <b>${cChar}${nChar}</b>, la ㅎ se fusiona con la consonante siguiente convirtiéndola en aspirada (<b>${L[nxt.li]}</b>).`);
+      continue;
+    }
+    // Batchim ㄱ(1)/ㄷ(7)/ㅂ(17)/ㅈ(22) + ㅎ(18) inicial -> ㅋ/ㅌ/ㅍ/ㅊ
+    if ([1,7,17,22].includes(cur.ti) && nxt.li === 18) {
+      const aspMap2 = { 1:15, 7:16, 17:17, 22:14 };
+      nxt.li = aspMap2[cur.ti];
+      cur.ti = 0;
+      triggeredRules.push(`<b>Aspiración (격음화):</b> en <b>${cChar}${nChar}</b>, el batchim y la ㅎ se fusionan en <b>${L[nxt.li]}</b>.`);
+      continue;
+    }
+
+    // 3. Enlace silábico (연음화): Batchim + ㅇ(11) inicial
+    if (nxt.li === 11) {
+      if (cur.ti === 21) {
+        // ㅇ nasal se queda en su sílaba
+        continue;
+      }
+      if (cur.ti === 27) {
+        // ㅎ final cae ante vocal
+        cur.ti = 0;
+        triggeredRules.push(`<b>Debilitamiento de ㅎ:</b> en <b>${cChar}${nChar}</b>, la ㅎ final se vuelve muda antes de vocal.`);
+        continue;
+      }
+      if (cur.ti === 6) { // ㄶ + ㅇ -> ㄴ salta, ㅎ cae
+        cur.ti = 0; nxt.li = 2;
+        triggeredRules.push(`<b>Enlace y caída de ㅎ:</b> en <b>${cChar}${nChar}</b>, la ㅎ cae y la ㄴ pasa a la sílaba siguiente.`);
+        continue;
+      }
+      if (cur.ti === 15) { // ㅀ + ㅇ -> ㄹ salta, ㅎ cae
+        cur.ti = 0; nxt.li = 5;
+        triggeredRules.push(`<b>Enlace y caída de ㅎ:</b> en <b>${cChar}${nChar}</b>, la ㅎ cae y la ㄹ pasa a sonar suave.`);
+        continue;
+      }
+      if (T_DOUBLE_SPLIT[cur.ti]) {
+        const [stayT, moveL] = T_DOUBLE_SPLIT[cur.ti];
+        cur.ti = stayT;
+        nxt.li = moveL;
+        triggeredRules.push(`<b>Enlace de batchim doble (연음화):</b> en <b>${cChar}${nChar}</b>, la segunda consonante pasa a la sílaba siguiente.`);
+        continue;
+      }
+      if (T_TO_L_SINGLE[cur.ti] !== undefined) {
+        nxt.li = T_TO_L_SINGLE[cur.ti];
+        cur.ti = 0;
+        triggeredRules.push(`<b>Enlace silábico (연음화):</b> en <b>${cChar}${nChar}</b>, el batchim salta a ocupar el lugar de la ㅇ muda.`);
+        continue;
+      }
+    }
+
+    // 4. Nasalización (비음화):
+    // Batchim grupo ㅂ(17,18,26) + ㄴ(2) o ㅁ(6) -> ㅁ(16)
+    if ([17,18,26].includes(cur.ti) && (nxt.li === 2 || nxt.li === 6)) {
+      cur.ti = 16; // ㅁ
+      triggeredRules.push(`<b>Asimilación nasal (비음화):</b> en <b>${cChar}${nChar}</b>, el sonido final "p/b" cambia a nasal <b>ㅁ (m)</b> antes de ${L[nxt.li]}.`);
+      continue;
+    }
+    // Batchim grupo ㄱ(1,2,3,9,24) + ㄴ(2) o ㅁ(6) -> ㅇ(21)
+    if ([1,2,3,9,24].includes(cur.ti) && (nxt.li === 2 || nxt.li === 6)) {
+      cur.ti = 21; // ㅇ
+      triggeredRules.push(`<b>Asimilación nasal (비음화):</b> en <b>${cChar}${nChar}</b>, el sonido final "k" cambia a nasal <b>ㅇ (ng)</b> antes de ${L[nxt.li]}.`);
+      continue;
+    }
+    // Batchim grupo ㄷ(7,19,20,22,23,25) + ㄴ(2) o ㅁ(6) -> ㄴ(4)
+    if ([7,19,20,22,23,25].includes(cur.ti) && (nxt.li === 2 || nxt.li === 6)) {
+      cur.ti = 4; // ㄴ
+      triggeredRules.push(`<b>Asimilación nasal (비음화):</b> en <b>${cChar}${nChar}</b>, el sonido final "t" cambia a <b>ㄴ (n)</b> antes de ${L[nxt.li]}.`);
+      continue;
+    }
+
+    // 5. Lateralización (유음화): ㄴ + ㄹ o ㄹ + ㄴ -> ㄹ + ㄹ
+    if ((cur.ti === 4 && nxt.li === 5) || (cur.ti === 8 && nxt.li === 2)) {
+      cur.ti = 8;
+      nxt.li = 5;
+      triggeredRules.push(`<b>Lateralización (유음화):</b> en <b>${cChar}${nChar}</b>, el encuentro de ㄴ y ㄹ suena como doble "l" fluida.`);
+      continue;
+    }
+
+    // 6. Tensificación (경음화): batchim obstruente [k/t/p] + ㄱ/ㄷ/ㅂ/ㅅ/ㅈ -> tensa
+    const kGroup = [1,2,3,9,24];
+    const tGroup = [7,19,20,22,23,25];
+    const pGroup = [17,18,26];
+    const tenseMap = { 0:1, 3:4, 7:8, 9:10, 12:13 };
+    if ((kGroup.includes(cur.ti) || tGroup.includes(cur.ti) || pGroup.includes(cur.ti)) && tenseMap[nxt.li] !== undefined) {
+      nxt.li = tenseMap[nxt.li];
+      triggeredRules.push(`<b>Tensificación (경음화):</b> en <b>${cChar}${nChar}</b>, la consonante siguiente se pronuncia tensa (<b>${L[nxt.li]}</b>) tras el cierre del batchim.`);
+    }
+  }
+
+  // Construir lectura fonética real en Hangul y Romanización
+  const realHangulChars = phon.map((p, i) => p ? composeChar(p.li, p.vi, p.ti) : chars[i]);
+  const realSyllableRomans = phon.map((p, i) => {
+    if (!p) return chars[i];
+    // Ajuste fino: ㄹ inicial tras consonante es r, pero si es ㄹ(8)+ㄹ(5) suena l-l
+    let lStr = LR_LIT[L[p.li]];
+    if (i > 0 && phon[i - 1] && phon[i - 1].ti === 8 && p.li === 5) lStr = 'l';
+    return lStr + VR_LIT[V[p.vi]] + TR_LIT[T[p.ti]];
+  });
+
+  // Agrupar sílabas por palabras respetando espacios
+  const litWords = [];
+  const realWords = [];
+  let curLit = [], curReal = [];
+  syllables.forEach((s, i) => {
+    if (!s) {
+      if (curLit.length) { litWords.push(curLit.join('-')); curLit = []; }
+      if (curReal.length) { realWords.push(curReal.join('-')); curReal = []; }
+    } else {
+      curLit.push(s.litRoman);
+      curReal.push(realSyllableRomans[i]);
+    }
+  });
+  if (curLit.length) litWords.push(curLit.join('-'));
+  if (curReal.length) realWords.push(curReal.join('-'));
+
+  // Eliminar reglas duplicadas exactas
+  const uniqueRules = [...new Set(triggeredRules)];
+
+  return {
+    original: text,
+    chars,
+    syllables,
+    realHangul: realHangulChars.join(''),
+    litRoman: litWords.join(' '),
+    realRoman: realWords.join(' '),
+    realSyllableRomans,
+    rules: uniqueRules
+  };
+}
+
+// ============================================================================
+// 3. MOTOR DE AUDIO (WEB SPEECH API ko-KR + FALLBACK SUAVE WEB AUDIO)
+// ============================================================================
+let koVoice = null;
+let audioCtx = null;
+let playbackToken = 0;
+let activeAudioTimers = [];
+
+function clearPlaybackTimers() {
+  activeAudioTimers.forEach(id => clearTimeout(id));
+  activeAudioTimers = [];
+}
+
+function setSpeedIndicator(mode, detailText = '') {
+  const banners = [
+    { el: document.getElementById('wordSpeedBanner'), txt: document.getElementById('wordSpeedText') },
+    { el: document.getElementById('labSpeedBanner'), txt: document.getElementById('labSpeedText') }
+  ];
+  banners.forEach(({ el, txt }) => {
+    if (!el || !txt) return;
+    if (mode === 'slow') {
+      el.classList.add('active');
+      txt.textContent = detailText || '🐢 Modo lento (0.42x · sílaba a sílaba)';
+    } else if (mode === 'normal') {
+      el.classList.add('active');
+      txt.textContent = detailText || '▶ Velocidad normal (0.95x)';
+    } else {
+      el.classList.remove('active');
+    }
+  });
+}
+
+function stopAllAudio() {
+  playbackToken++;
+  clearPlaybackTimers();
+  if ('speechSynthesis' in window) {
+    try { speechSynthesis.cancel(); } catch (e) {}
+  }
+  setSpeedIndicator('off');
+}
+
+function initVoices() {
+  const dot = document.getElementById('voiceDot');
+  const txt = document.getElementById('voiceStatusText');
+  if (!('speechSynthesis' in window)) {
+    dot.classList.add('fallback');
+    txt.textContent = 'Modo sintetizador suave activo (sin voz ko-KR nativa)';
+    return;
+  }
+  const voices = speechSynthesis.getVoices();
+  koVoice = voices.find(v => v.lang.toLowerCase() === 'ko-kr') || voices.find(v => v.lang.toLowerCase().startsWith('ko'));
+  if (koVoice) {
+    dot.classList.remove('fallback');
+    txt.textContent = `Voz coreana lista (${koVoice.name.slice(0, 24)})`;
+  } else {
+    dot.classList.add('fallback');
+    txt.textContent = 'Voz ko-KR no detectada · Se usará voz alternativa / tono guía';
+  }
+}
+
+if ('speechSynthesis' in window) {
+  initVoices();
+  speechSynthesis.onvoiceschanged = initVoices;
+}
+
+// Pequeño tono armónico de respaldo si el navegador bloquea o carece de TTS
+function playSoftChime(syllableCount = 1, isSlow = false) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const notes = [523.25, 587.33, 659.25, 783.99];
+    const count = Math.min(Math.max(syllableCount, 1), 6);
+    // En modo lento cada nota dura un 85% más y la pausa entre sílabas es mucho más larga
+    const noteDur = isSlow ? 0.42 : 0.22;
+    const stepGap = isSlow ? 0.68 : 0.16;
+    for (let i = 0; i < count; i++) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = notes[i % notes.length];
+      const now = audioCtx.currentTime + i * stepGap;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + noteDur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + noteDur + 0.03);
+    }
+  } catch (e) {}
+}
+
+function splitIntoSlowChunks(text) {
+  // Divide frases en palabras y sílabas Hangul para marcar pausas lentas reales
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  const chunks = [];
+  words.forEach((word, wIdx) => {
+    const chars = Array.from(word);
+    const hangulOnly = chars.filter(c => decomposeChar(c) !== null);
+    if (hangulOnly.length >= 2 && hangulOnly.length <= 8) {
+      chars.forEach((ch, cIdx) => {
+        chunks.push({
+          text: ch,
+          pauseAfterMs: cIdx === chars.length - 1 ? 460 : 340
+        });
+      });
+    } else {
+      chunks.push({
+        text: word,
+        pauseAfterMs: wIdx === words.length - 1 ? 200 : 480
+      });
+    }
+  });
+  return chunks.length ? chunks : [{ text: text.trim(), pauseAfterMs: 250 }];
+}
+
+function speakKorean(text, rate = 0.95, forceSlow = false) {
+  const clean = (text || '').trim();
+  if (!clean) return;
+
+  const isSlow = forceSlow || rate <= 0.6;
+  const effectiveRate = isSlow ? 0.42 : (rate || 0.95);
+  const token = ++playbackToken;
+  clearPlaybackTimers();
+
+  if (!('speechSynthesis' in window)) {
+    setSpeedIndicator(isSlow ? 'slow' : 'normal', isSlow ? '🐢 Modo lento (0.42x · tono extendido)' : '▶ Velocidad normal (0.95x)');
+    playSoftChime(Array.from(clean).length, isSlow);
+    const t = setTimeout(() => { if (token === playbackToken) setSpeedIndicator('off'); }, isSlow ? 2400 : 1200);
+    activeAudioTimers.push(t);
+    return;
+  }
+
+  try { speechSynthesis.cancel(); } catch (e) {}
+
+  if (!isSlow) {
+    setSpeedIndicator('normal', '▶ Velocidad normal (0.95x)');
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = 'ko-KR';
+    u.rate = effectiveRate;
+    if (koVoice) u.voice = koVoice;
+    u.onend = () => { if (token === playbackToken) setSpeedIndicator('off'); };
+    u.onerror = () => {
+      if (token !== playbackToken) return;
+      playSoftChime(Array.from(clean).length, false);
+      setSpeedIndicator('off');
+    };
+    try {
+      speechSynthesis.speak(u);
+    } catch (e) {
+      playSoftChime(Array.from(clean).length, false);
+      setSpeedIndicator('off');
+    }
+    return;
+  }
+
+  // Modo lento real: rate 0.42 + encadenamiento sílaba/bloque con pausas perceptibles
+  const chunks = splitIntoSlowChunks(clean);
+  setSpeedIndicator('slow', `🐢 Modo lento (0.42x · ${chunks.length > 1 ? 'sílaba a sílaba' : 'pausado'})`);
+
+  let idx = 0;
+  let usedFallback = false;
+
+  const speakNextChunk = () => {
+    if (token !== playbackToken) return;
+    if (idx >= chunks.length) {
+      setSpeedIndicator('off');
+      return;
+    }
+
+    const current = chunks[idx++];
+    const u = new SpeechSynthesisUtterance(current.text);
+    u.lang = 'ko-KR';
+    u.rate = 0.42;
+    if (koVoice) u.voice = koVoice;
+
+    let finishedChunk = false;
+    const advanceAfterPause = () => {
+      if (finishedChunk || token !== playbackToken) return;
+      finishedChunk = true;
+      const timer = setTimeout(speakNextChunk, current.pauseAfterMs);
+      activeAudioTimers.push(timer);
+    };
+
+    u.onend = advanceAfterPause;
+    u.onerror = () => {
+      if (token !== playbackToken) return;
+      if (!usedFallback) {
+        usedFallback = true;
+        playSoftChime(chunks.length, true);
+      }
+      advanceAfterPause();
+    };
+
+    // Respaldo de seguridad si algún navegador no dispara onend en sílabas cortas
+    const safetyMs = Math.max(750, current.text.length * 420);
+    const safetyTimer = setTimeout(advanceAfterPause, safetyMs);
+    activeAudioTimers.push(safetyTimer);
+
+    try {
+      speechSynthesis.speak(u);
+    } catch (e) {
+      if (!usedFallback) {
+        usedFallback = true;
+        playSoftChime(chunks.length, true);
+      }
+      advanceAfterPause();
+    }
+  };
+
+  speakNextChunk();
+}
+
+// ============================================================================
+// 4. TECLADO VIRTUAL HANGUL 2-SET CON COMPOSICIÓN SILÁBICA REAL
+// ============================================================================
+const KBD_LAYOUT = [
+  [
+    { k:'ㅂ', s:'ㅃ', en:'Q', type:'c' }, { k:'ㅈ', s:'ㅉ', en:'W', type:'c' },
+    { k:'ㄷ', s:'ㄸ', en:'E', type:'c' }, { k:'ㄱ', s:'ㄲ', en:'R', type:'c' },
+    { k:'ㅅ', s:'ㅆ', en:'T', type:'c' }, { k:'ㅛ', s:'ㅛ', en:'Y', type:'v' },
+    { k:'ㅕ', s:'ㅕ', en:'U', type:'v' }, { k:'ㅑ', s:'ㅑ', en:'I', type:'v' },
+    { k:'ㅐ', s:'ㅒ', en:'O', type:'v' }, { k:'ㅔ', s:'ㅖ', en:'P', type:'v' }
+  ],
+  [
+    { k:'ㅁ', s:'ㅁ', en:'A', type:'c' }, { k:'ㄴ', s:'ㄴ', en:'S', type:'c' },
+    { k:'ㅇ', s:'ㅇ', en:'D', type:'c' }, { k:'ㄹ', s:'ㄹ', en:'F', type:'c' },
+    { k:'ㅎ', s:'ㅎ', en:'G', type:'c' }, { k:'ㅗ', s:'ㅗ', en:'H', type:'v' },
+    { k:'ㅓ', s:'ㅓ', en:'J', type:'v' }, { k:'ㅏ', s:'ㅏ', en:'K', type:'v' },
+    { k:'ㅣ', s:'ㅣ', en:'L', type:'v' }
+  ],
+  [
+    { special:'shift', label:'⇧ Shift' },
+    { k:'ㅋ', s:'ㅋ', en:'Z', type:'c' }, { k:'ㅌ', s:'ㅌ', en:'X', type:'c' },
+    { k:'ㅊ', s:'ㅊ', en:'C', type:'c' }, { k:'ㅍ', s:'ㅍ', en:'V', type:'c' },
+    { k:'ㅠ', s:'ㅠ', en:'B', type:'v' }, { k:'ㅜ', s:'ㅜ', en:'N', type:'v' },
+    { k:'ㅡ', s:'ㅡ', en:'M', type:'v' },
+    { special:'back', label:'⌫' }
+  ],
+  [
+    { special:'space', label:'Espacio (스페이스)' }
+  ]
+];
+
+// Combinación de vocales compuestas al escribir secuencialmente
+const VOWEL_COMBINE = {
+  'ㅗ+ㅏ':'ㅘ', 'ㅗ+ㅐ':'ㅙ', 'ㅗ+ㅣ':'ㅚ',
+  'ㅜ+ㅓ':'ㅝ', 'ㅜ+ㅔ':'ㅞ', 'ㅜ+ㅣ':'ㅟ',
+  'ㅡ+ㅣ':'ㅢ'
+};
+// Combinación de batchim dobles
+const JONG_COMBINE = {
+  'ㄱ+ㅅ':'ㄳ', 'ㄴ+ㅈ':'ㄵ', 'ㄴ+ㅎ':'ㄶ',
+  'ㄹ+ㄱ':'ㄺ', 'ㄹ+ㅁ':'ㄻ', 'ㄹ+ㅂ':'ㄼ', 'ㄹ+ㅅ':'ㄽ', 'ㄹ+ㅌ':'ㄾ', 'ㄹ+ㅍ':'ㄿ', 'ㄹ+ㅎ':'ㅀ',
+  'ㅂ+ㅅ':'ㅄ'
+};
+const JONG_SPLIT_BACK = {
+  'ㄳ':['ㄱ','ㅅ'], 'ㄵ':['ㄴ','ㅈ'], 'ㄶ':['ㄴ','ㅎ'],
+  'ㄺ':['ㄹ','ㄱ'], 'ㄻ':['ㄹ','ㅁ'], 'ㄼ':['ㄹ','ㅂ'], 'ㄽ':['ㄹ','ㅅ'], 'ㄾ':['ㄹ','ㅌ'], 'ㄿ':['ㄹ','ㅍ'], 'ㅀ':['ㄹ','ㅎ'],
+  'ㅄ':['ㅂ','ㅅ']
+};
+
+let kbdShift = false;
+
+function renderHangulKeyboard() {
+  const container = document.getElementById('kbdRows');
+  container.innerHTML = KBD_LAYOUT.map(row => {
+    const keysHtml = row.map(item => {
+      if (item.special === 'shift') {
+        return `<button type="button" class="key special ${kbdShift ? 'active-shift' : ''}" onclick="toggleKbdShift()">${item.label}</button>`;
+      }
+      if (item.special === 'back') {
+        return `<button type="button" class="key special" onclick="handleHangulBackspace()">${item.label}</button>`;
+      }
+      if (item.special === 'space') {
+        return `<button type="button" class="key special space" onclick="insertHangulJamo(' ')">${item.label}</button>`;
+      }
+      const ch = kbdShift ? item.s : item.k;
+      return `<button type="button" class="key ${item.type === 'v' ? 'vowel' : ''}" onclick="insertHangulJamo('${ch}')"><b>${ch}</b><small>${item.en}</small></button>`;
+    }).join('');
+    return `<div class="kbd-row">${keysHtml}</div>`;
+  }).join('');
+}
+
+function toggleKbdShift() {
+  kbdShift = !kbdShift;
+  renderHangulKeyboard();
+}
+
+// Autómata de composición de bloques Hangul Unicode
+function insertHangulJamo(jamo) {
+  const input = document.getElementById('korean');
+  if (jamo === ' ') {
+    input.value += ' ';
+    runAnalysis();
+    return;
+  }
+
+  const isVowel = V.includes(jamo);
+  const val = input.value;
+  if (!val) {
+    input.value = jamo;
+    if (kbdShift) { kbdShift = false; renderHangulKeyboard(); }
+    runAnalysis();
+    return;
+  }
+
+  const lastChar = Array.from(val).pop();
+  const prefix = Array.from(val).slice(0, -1).join('');
+  const dec = decomposeChar(lastChar);
+
+  // Caso A: último carácter es una consonante aislada (L) y llega una vocal
+  if (!dec && L.includes(lastChar) && isVowel) {
+    const li = L.indexOf(lastChar);
+    const vi = V.indexOf(jamo);
+    input.value = prefix + composeChar(li, vi, 0);
+  }
+  // Caso B: último carácter es una sílaba compuesta
+  else if (dec) {
+    if (dec.ti === 0) {
+      if (isVowel) {
+        // Intentar vocal compuesta (ej. 고 + ㅏ -> 과)
+        const combV = VOWEL_COMBINE[`${dec.v}+${jamo}`];
+        if (combV) {
+          input.value = prefix + composeChar(dec.li, V.indexOf(combV), 0);
+        } else {
+          input.value = val + jamo;
+        }
+      } else {
+        // Es consonante: intentar añadir como batchim si existe en T
+        const ti = T.indexOf(jamo);
+        if (ti > 0) {
+          input.value = prefix + composeChar(dec.li, dec.vi, ti);
+        } else {
+          input.value = val + jamo;
+        }
+      }
+    } else {
+      // Ya tiene batchim (dec.ti > 0)
+      if (isVowel) {
+        // El batchim pasa a ser consonante inicial de la nueva sílaba
+        const split = JONG_SPLIT_BACK[dec.t];
+        if (split) {
+          const stayTi = T.indexOf(split[0]);
+          const nextLi = L.indexOf(split[1]);
+          const nextVi = V.indexOf(jamo);
+          input.value = prefix + composeChar(dec.li, dec.vi, stayTi) + composeChar(nextLi, nextVi, 0);
+        } else {
+          const nextLi = L.indexOf(dec.t);
+          const nextVi = V.indexOf(jamo);
+          input.value = prefix + composeChar(dec.li, dec.vi, 0) + composeChar(nextLi, nextVi, 0);
+        }
+      } else {
+        // Llega otra consonante: intentar batchim doble (ej. 닭, 값)
+        const combT = JONG_COMBINE[`${dec.t}+${jamo}`];
+        if (combT) {
+          input.value = prefix + composeChar(dec.li, dec.vi, T.indexOf(combT));
+        } else {
+          input.value = val + jamo;
+        }
+      }
+    }
+  } else {
+    input.value = val + jamo;
+  }
+
+  if (kbdShift) {
+    kbdShift = false;
+    renderHangulKeyboard();
+  }
+  runAnalysis();
+}
+
+function handleHangulBackspace() {
+  const input = document.getElementById('korean');
+  const arr = Array.from(input.value);
+  if (!arr.length) return;
+  const last = arr.pop();
+  const prefix = arr.join('');
+  const dec = decomposeChar(last);
+
+  if (dec) {
+    if (dec.ti > 0) {
+      const split = JONG_SPLIT_BACK[dec.t];
+      if (split) {
+        input.value = prefix + composeChar(dec.li, dec.vi, T.indexOf(split[0]));
+      } else {
+        input.value = prefix + composeChar(dec.li, dec.vi, 0);
+      }
+    } else {
+      input.value = prefix + dec.l;
+    }
+  } else {
+    input.value = prefix;
+  }
+  runAnalysis();
+}
+
+// ============================================================================
+// 5. RENDERIZADO DE ANÁLISIS DE PALABRA
+// ============================================================================
+function runAnalysis() {
+  const raw = document.getElementById('korean').value.trim();
+  const out = document.getElementById('output');
+
+  if (!raw) {
+    out.innerHTML = `<div class="muted">Escribe o selecciona una palabra en Hangul para ver su desglose completo.</div>`;
+    return;
+  }
+
+  const res = analyzeKoreanPhrase(raw);
+  const foundEx = QUICK_EXAMPLES.find(e => e.kr === raw);
+  const hasChange = res.original !== res.realHangul;
+
+  const blocksHtml = res.chars.map((ch, idx) => {
+    const s = res.syllables[idx];
+    if (!s) {
+      return ch.trim() ? `<div class="syllable"><b>${ch}</b><small>signo</small></div>` : '';
+    }
+    const realPron = res.realSyllableRomans[idx];
+    return `
+      <div class="syllable" onclick="speakKorean('${ch}', 0.8)" title="Haz clic para escuchar esta sílaba">
+        <span class="spk-mini">🔊</span>
+        <b>${ch}</b>
+        <div class="jamo-breakdown">
+          <span class="jamo-pill" title="Consonante inicial">${s.l}</span>
+          <span class="jamo-pill v" title="Vocal">${s.v}</span>
+          ${s.t ? `<span class="jamo-pill t" title="Batchim final">${s.t}</span>` : ''}
+        </div>
+        <div style="font-weight:bold;color:var(--pink-dark);font-size:14px">${realPron}</div>
+        <small>${L_NAMES[s.l]} + ${V_NAMES[s.v]}${s.t ? ' + ' + T_NAMES[s.t] : ''}</small>
+      </div>
+    `;
+  }).join('');
+
+  const rulesHtml = res.rules.length
+    ? res.rules.map(r => `<div class="note rule-badge">✨ ${r}</div>`).join('')
+    : `<div class="note">✅ <b>Lectura directa:</b> Esta palabra se pronuncia sílaba por sílaba sin cambios fonéticos especiales entre bloques.</div>`;
+
+  out.innerHTML = `
+    <div class="muted">DESGLOSE FONÉTICO Y SILÁBICO${foundEx ? ' · Significado: <b>' + foundEx.es + '</b>' : ''}</div>
+    <div class="big">${res.original}</div>
+
+    <div class="pron-compare">
+      <div class="pron-card">
+        <div class="tag">Romanización literal</div>
+        <div class="val" style="color:var(--muted)">${res.litRoman || '—'}</div>
+        <div class="sub small">Letra por letra</div>
+      </div>
+      <div class="pron-card" style="border-color:var(--pink);background:var(--pink3)">
+        <div class="tag" style="color:var(--pink-dark)">Pronunciación real aplicada</div>
+        <div class="val">${res.realRoman || '—'}</div>
+        <div class="sub">Suena como: <b>[${res.realHangul}]</b> ${hasChange ? '🔄' : ''}</div>
+      </div>
+    </div>
+
+    <div class="small" style="text-align:center;margin-top:8px">Haz clic en cualquier bloque para escuchar esa sílaba por separado:</div>
+    <div class="syllables">${blocksHtml}</div>
+
+    ${rulesHtml}
+  `;
+}
+
+// ============================================================================
+// 6. RECONOCIMIENTO DE VOZ Y SIMILITUD SÍLABA POR SÍLABA
+// ============================================================================
+let activeRec = null;
+
+function cleanKrForCompare(s) {
+  return (s || '').replace(/[\s.,!?·。！？~"']/g, '');
+}
+
+function compareHangulSyllables(target, spoken) {
+  const tClean = cleanKrForCompare(target);
+  const sClean = cleanKrForCompare(spoken);
+  const tChars = Array.from(tClean);
+  const sChars = Array.from(sClean);
+
+  if (!tChars.length) return { percent: 0, html: '' };
+
+  let matches = 0;
+  const pills = tChars.map((tc, i) => {
+    // Coincidencia directa o en ventana cercana (+-1)
+    const isHit = sChars[i] === tc || sChars.includes(tc);
+    if (sChars[i] === tc) matches += 1;
+    else if (sChars.includes(tc)) matches += 0.65;
+    return `<span class="sim-pill ${isHit ? 'match' : 'miss'}">${tc}</span>`;
+  }).join('');
+
+  const lenPenalty = Math.abs(tChars.length - sChars.length) * 0.25;
+  const rawScore = Math.max(0, Math.min(1, (matches - lenPenalty) / tChars.length));
+  const percent = Math.round(rawScore * 100);
+
+  return { percent, html: pills };
+}
+
+function startMicPractice(targetText, resultContainer, btnElement) {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const target = (targetText || '').trim();
+
+  if (!target) {
+    resultContainer.innerHTML = `<div class="note">Primero escribe o selecciona una palabra en coreano.</div>`;
+    return;
+  }
+  if (!SpeechRecognition) {
+    resultContainer.innerHTML = `
+      <div class="note">
+        <b>Tu navegador no soporta reconocimiento de voz (SpeechRecognition).</b><br>
+        <span class="small">Esta función trabaja mejor en Google Chrome o Microsoft Edge. Mientras tanto, usa los botones de escucha normal y lenta para practicar por imitación.</span>
+      </div>`;
+    return;
+  }
+
+  if (activeRec) {
+    try { activeRec.stop(); } catch (e) {}
+  }
+
+  const rec = new SpeechRecognition();
+  activeRec = rec;
+  rec.lang = 'ko-KR';
+  rec.continuous = false;
+  rec.interimResults = true;
+  rec.maxAlternatives = 3;
+
+  if (btnElement) btnElement.classList.add('mic-recording');
+  resultContainer.innerHTML = `<div class="note">🎙️ <b>Te escucho…</b> Pronuncia <b>"${target}"</b> en voz alta y clara.</div>`;
+
+  rec.onresult = (event) => {
+    let transcript = '';
+    for (let i = 0; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
+    }
+    const isFinal = event.results[event.results.length - 1].isFinal;
+    const sim = compareHangulSyllables(target, transcript);
+
+    let advice = '';
+    if (sim.percent >= 85) {
+      advice = '¡Excelente pronunciación! ♡ El reconocimiento captó tus sílabas con gran claridad.';
+    } else if (sim.percent >= 50) {
+      advice = '¡Buen intento! Algunas sílabas coincidieron. Escucha el audio lento (🐢) y marca bien las vocales marcadas en rosa.';
+    } else {
+      advice = 'Sigamos practicando: escucha el modelo despacio, separa cada bloque y vuelve a intentarlo más cerca del micrófono.';
+    }
+
+    resultContainer.innerHTML = `
+      <div style="text-align:center">
+        <div class="small">El profesor escuchó:</div>
+        <div style="font-size:28px;font-weight:bold;margin:4px 0">${transcript || '…'}</div>
+        <div style="display:inline-block;padding:4px 12px;border-radius:999px;font-weight:bold;font-size:13px;background:${sim.percent >= 80 ? 'var(--ok-bg)' : 'var(--pink2)'};color:${sim.percent >= 80 ? 'var(--ok)' : 'var(--pink-dark)'}">
+          Precisión silábica: ${sim.percent}%
+        </div>
+        <div class="sim-syllables">${sim.html}</div>
+      </div>
+      ${isFinal ? `<div class="note"><b>Consejo del profesor:</b> ${advice}</div>` : ''}
+    `;
+  };
+
+  rec.onerror = (e) => {
+    if (btnElement) btnElement.classList.remove('mic-recording');
+    resultContainer.innerHTML = `<div class="note">⚠️ No se pudo captar la voz (<b>${e.error}</b>). Asegúrate de dar permiso al micrófono y hablar tras pulsar el botón.</div>`;
+  };
+
+  rec.onend = () => {
+    if (btnElement) btnElement.classList.remove('mic-recording');
+    activeRec = null;
+  };
+
+  try {
+    speechSynthesis.cancel();
+    rec.start();
+  } catch (e) {
+    if (btnElement) btnElement.classList.remove('mic-recording');
+  }
+}
+
+// ============================================================================
+// 7. PESTAÑA HANGUL + CONSTRUCTOR DE SÍLABAS
+// ============================================================================
+let currentHCategory = 'basicC';
+let selectedLetterObj = HANGUL_DATA.basicC[0];
+
+function renderHangulGrid(cat) {
+  currentHCategory = cat;
+  document.querySelectorAll('[data-hcat]').forEach(b => {
+    b.classList.toggle('active', b.dataset.hcat === cat);
+  });
+  const list = HANGUL_DATA[cat];
+  const grid = document.getElementById('hangulGrid');
+  grid.innerHTML = list.map((item, i) => `
+    <div class="tile ${selectedLetterObj.ch === item.ch ? 'selected' : ''}" onclick="selectHangulLetter('${cat}', ${i})">
+      <strong>${item.ch}</strong>
+      <span>${item.sound}</span>
+      <em>Tecla: ${item.key}</em>
+    </div>
+  `).join('');
+}
+
+function selectHangulLetter(cat, idx) {
+  const item = HANGUL_DATA[cat][idx];
+  selectedLetterObj = item;
+  renderHangulGrid(cat);
+
+  document.getElementById('drawerChar').textContent = item.ch;
+  document.getElementById('drawerTitle').textContent = `${item.ch} — ${item.name} (${item.sound})`;
+  document.getElementById('drawerTip').textContent = item.tip;
+  document.getElementById('drawerExample').innerHTML = `Tecla 2-Set: <b>${item.key}</b> · Ejemplo: <b>${item.exTr}</b>`;
+
+  // Pronunciar sílaba legible
+  const speakable = L.includes(item.ch) ? item.ch + '아' : item.ch;
+  speakKorean(speakable, 0.85);
+}
+
+function initSyllableBuilder() {
+  const bCho = document.getElementById('bCho');
+  const bJung = document.getElementById('bJung');
+  const bJong = document.getElementById('bJong');
+
+  bCho.innerHTML = L.map((c, i) => `<option value="${i}" ${i === 18 ? 'selected' : ''}>${c} (${L_NAMES[c]})</option>`).join('');
+  bJung.innerHTML = V.map((v, i) => `<option value="${i}" ${i === 0 ? 'selected' : ''}>${v} (${V_NAMES[v]})</option>`).join('');
+  const commonT = [0,1,2,4,7,8,16,17,19,20,21,22,23,24,25,26,27];
+  bJong.innerHTML = commonT.map(idx => `<option value="${idx}" ${idx === 4 ? 'selected' : ''}>${idx === 0 ? 'Sin batchim' : `${T[idx]} (${T_NAMES[T[idx]]})`}</option>`).join('');
+
+  const updateBuilder = () => {
+    const li = parseInt(bCho.value, 10);
+    const vi = parseInt(bJung.value, 10);
+    const ti = parseInt(bJong.value, 10);
+    const ch = composeChar(li, vi, ti);
+    const rom = LR_LIT[L[li]] + VR_LIT[V[vi]] + TR_LIT[T[ti]];
+    document.getElementById('bChar').textContent = ch;
+    document.getElementById('bRoman').textContent = rom;
+    document.getElementById('bStructure').textContent = ti > 0 ? 'Bloque C + V + Batchim' : 'Bloque C + V';
+  };
+
+  bCho.onchange = updateBuilder;
+  bJung.onchange = updateBuilder;
+  bJong.onchange = updateBuilder;
+  updateBuilder();
+
+  document.getElementById('bSpeak').onclick = () => speakKorean(document.getElementById('bChar').textContent, 0.8);
+  document.getElementById('bSend').onclick = () => {
+    const ch = document.getElementById('bChar').textContent;
+    document.getElementById('korean').value = ch;
+    switchTab('word');
+    runAnalysis();
+    speakKorean(ch, 0.85);
+  };
+}
+
+// ============================================================================
+// 8. PESTAÑA REGLAS DE PRONUNCIACIÓN INTERACTIVAS
+// ============================================================================
+const RULES_DATA = [
+  {
+    title: '1. Bloques silábicos: cómo se construye cada cuadro',
+    desc: 'En Hangul las letras no se escriben en fila suelta, sino agrupadas en bloques silábicos. Toda sílaba comienza por consonante (si empieza por sonido vocal, se escribe ㅇ muda). Las vocales verticales (ㅏ, ㅓ, ㅣ) van a la derecha y las horizontales (ㅗ, ㅜ, ㅡ) van debajo.',
+    examples: [
+      { kr:'가', pron:'ga (ㄱ + ㅏ derecha)' },
+      { kr:'고', pron:'go (ㄱ + ㅗ debajo)' },
+      { kr:'한', pron:'han (ㅎ + ㅏ + ㄴ abajo)' }
+    ]
+  },
+  {
+    title: '2. 받침 (Batchim) y los 7 sonidos finales',
+    desc: 'La consonante inferior que cierra una sílaba se llama batchim. Al final de palabra, todas las consonantes finales se neutralizan en solo 7 sonidos cerrados sin soltar aire: [k, n, t, l, m, p, ng]. Por ejemplo, ㅅ, ㅆ, ㅈ, ㅊ, ㄷ y ㅌ al final suenan como "t" corta.',
+    examples: [
+      { kr:'밥', pron:'Escribe: bap → Suena: bap (p corta)' },
+      { kr:'옷', pron:'Escribe: os → Suena: ot (t corta)' },
+      { kr:'방', pron:'Escribe: bang → Suena: bang (ng nasal)' }
+    ]
+  },
+  {
+    title: '3. Enlace silábico (연음화): el secreto de la fluidez',
+    desc: 'Cuando una sílaba termina en batchim y la siguiente empieza por ㅇ (muda), el sonido del batchim salta automáticamente a ocupar el lugar de la ㅇ.',
+    examples: [
+      { kr:'한국어', pron:'Se escribe: 한국어 → Suena: 한구거 [han-gu-geo]' },
+      { kr:'먹어요', pron:'Se escribe: 먹어요 → Suena: 머거요 [meo-geo-yo]' },
+      { kr:'맛있어요', pron:'Se escribe: 맛있어요 → Suena: 마시써요 [ma-si-sseo-yo]' }
+    ]
+  },
+  {
+    title: '4. Consonantes simples vs. tensas vs. aspiradas',
+    desc: 'El coreano diferencia tres series según la tensión de garganta y la expulsión de aire: simples suaves (ㄱ, ㄷ, ㅂ, ㅈ), aspiradas con aire fuerte (ㅋ, ㅌ, ㅍ, ㅊ) y tensas secas sin aire (ㄲ, ㄸ, ㅃ, ㅉ).',
+    examples: [
+      { kr:'가 / 카 / 까', pron:'ga (suave) / ka (aire) / kka (tensa)' },
+      { kr:'다 / 타 / 따', pron:'da (suave) / ta (aire) / tta (tensa)' },
+      { kr:'바 / 파 / 빠', pron:'ba (suave) / pa (aire) / ppa (tensa)' }
+    ]
+  },
+  {
+    title: '5. Asimilación nasal (비음화) y palatalización (구개음화)',
+    desc: 'Cuando una consonante final [p, t, k] choca con una nasal (ㄴ o ㅁ), se vuelve nasal (ㅁ, ㄴ, ㅇ). Además, ㄷ o ㅌ seguidas de 이 pasan a sonar como 지 (ji) y 치 (chi).',
+    examples: [
+      { kr:'합니다', pron:'Se escribe: 합니다 → Suena: 함니다 [ham-ni-da]' },
+      { kr:'좋다', pron:'Se escribe: 좋다 → Suena: 조타 [jo-ta] (aspiración)' },
+      { kr:'같이', pron:'Se escribe: 같이 → Suena: 가치 [ga-chi] (palatalización)' }
+    ]
+  }
+];
+
+function renderRules() {
+  const container = document.getElementById('rulesContainer');
+  container.innerHTML = RULES_DATA.map(r => `
+    <div class="rule-card">
+      <h3>${r.title}</h3>
+      <p style="margin:0;font-size:14.5px;line-height:1.6">${r.desc}</p>
+      <div class="rule-examples">
+        ${r.examples.map(ex => {
+          const spokenEx = ex.kr.replace(/\//g, ' ');
+          return `
+          <div class="ex-btn" style="display:flex;flex-direction:column;gap:6px;min-width:170px">
+            <div>
+              <b>${ex.kr}</b>
+              <span>${ex.pron}</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="chip" style="padding:4px 9px;font-size:12px" onclick="speakKorean('${spokenEx}', 0.95, false)">▶ Normal</button>
+              <button type="button" class="chip" style="padding:4px 9px;font-size:12px;background:var(--pink2);color:var(--pink-dark)" onclick="speakKorean('${spokenEx}', 0.42, true)">🐢 Lento</button>
+            </div>
+          </div>
+        `;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============================================================================
+// 9. PESTAÑA PRACTICAR (BANCO DINÁMICO DE EJERCICIOS)
+// ============================================================================
+let quizFilter = 'all';
+let quizCorrect = 0;
+let quizTotal = 0;
+let quizStreak = 0;
+let currentQ = null;
+let quizAnswered = false;
+
+const QUIZ_POOL = [
+  // Letras
+  { type:'letter', title:'Reconocimiento de Consonante', prompt:'¿Cómo suena esta consonante coreana?', display:'ㅁ', audio:'마', answer:'m', choices:['m','n','b/p','s'], explain:'ㅁ (Mieum) tiene forma de cuadro cerrado como los labios al decir "m".' },
+  { type:'letter', title:'Reconocimiento de Vocal', prompt:'¿Cuál es el sonido de esta vocal?', display:'ㅜ', audio:'우', answer:'u', choices:['u','o','a','eu'], explain:'ㅜ tiene el trazo vertical hacia abajo y suena igual que la "u" española.' },
+  { type:'letter', title:'Consonante Aspirada', prompt:'¿Qué sonido produce esta letra?', display:'ㅍ', audio:'파', answer:'p aspirada (con aire)', choices:['p aspirada (con aire)','b/p suave','m','h'], explain:'ㅍ (Pieup) se pronuncia como una "p" soltando aire.' },
+  { type:'letter', title:'Lectura de Sílaba', prompt:'¿Cómo se lee este bloque silábico?', display:'한', audio:'한', answer:'han', choices:['han','kan','nam','san'], explain:'ㅎ (h) + ㅏ (a) + ㄴ (n) forman 한 (han).' },
+  // Pronunciación real
+  { type:'phonetic', title:'Enlace Silábico (연음화)', prompt:'¿Cómo se pronuncia realmente la palabra "한국어"?', display:'한국어', audio:'한국어', answer:'한구거 [han-gu-geo]', choices:['한구거 [han-gu-geo]','한국어 [han-guk-eo]','한쿠커 [han-ku-keo]','항우거 [hang-u-geo]'], explain:'El batchim ㄱ de 국 salta a la sílaba siguiente ocupando el lugar de la ㅇ muda.' },
+  { type:'phonetic', title:'Asimilación Nasal (비음화)', prompt:'¿Cómo suena realmente "감사합니다"?', display:'감사합니다', audio:'감사합니다', answer:'감사함니다 [gam-sa-ham-ni-da]', choices:['감사함니다 [gam-sa-ham-ni-da]','감사합니다 [gam-sa-hap-ni-da]','감사람니다 [gam-sa-ram-ni-da]','감사한니다 [gam-sa-han-ni-da]'], explain:'Ante la ㄴ de 니, la ㅂ final de 합 se convierte en nasal ㅁ (m).' },
+  { type:'phonetic', title:'Palatalización (구개음화)', prompt:'¿Cómo se pronuncia "같이" (juntos)?', display:'같이', audio:'같이', answer:'가치 [ga-chi]', choices:['가치 [ga-chi]','가티 [ga-ti]','가시 [ga-si]','가지 [ga-ji]'], explain:'Cuando ㅌ va seguida de 이, se palataliza y suena como 치 (chi).' },
+  { type:'phonetic', title:'Aspiración con ㅎ', prompt:'¿Cómo suena "좋다" (ser bueno)?', display:'좋다', audio:'좋다', answer:'조타 [jo-ta]', choices:['조타 [jo-ta]','조다 [jo-da]','좋다 [joh-da]','소타 [so-ta]'], explain:'La ㅎ final y la ㄷ siguiente se fusionan formando la aspirada ㅌ (ta).' },
+  // Teclado 2-Set
+  { type:'keyboard', title:'Teclado Coreano 2-Set', prompt:'¿Qué tecla del teclado 2-Set produce la vocal ㅏ?', display:'ㅏ', audio:'아', answer:'K', choices:['K','J','P','L'], explain:'En la distribución 2-Set estándar, la tecla K corresponde a la vocal ㅏ.' },
+  { type:'keyboard', title:'Teclado Coreano 2-Set', prompt:'¿Qué tecla produce la consonante ㄱ?', display:'ㄱ', audio:'가', answer:'R', choices:['R','G','K','T'], explain:'En el teclado Hangul 2-Set, ㄱ está en la tecla R (y Shift+R produce ㄲ).' },
+  { type:'keyboard', title:'Teclado Coreano 2-Set', prompt:'¿Qué combinación produce la consonante doble ㅃ?', display:'ㅃ', audio:'빠', answer:'Shift + Q', choices:['Shift + Q','Shift + W','Shift + E','Shift + R'], explain:'Q corresponde a ㅂ, por lo que Shift + Q produce la tensa ㅃ.' },
+  // Dictado auditivo
+  { type:'dictation', title:'Dictado Auditivo 🔊', prompt:'Escucha el audio y elige la palabra correcta:', display:'🔊 Escuchar palabra', audio:'사랑해요', answer:'사랑해요 (Te quiero)', choices:['사랑해요 (Te quiero)','감사합니다 (Gracias)','안녕하세요 (Hola)','맛있어요 (Delicioso)'], explain:'사랑해요 se pronuncia sa-rang-hae-yo y significa "Te quiero".' },
+  { type:'dictation', title:'Dictado Auditivo 🔊', prompt:'Escucha atentamente y selecciona lo que oyes:', display:'🔊 Escuchar palabra', audio:'친구', answer:'친구 (Amigo/a)', choices:['친구 (Amigo/a)','학교 (Escuela)','어머니 (Madre)','우유 (Leche)'], explain:'친구 (chin-gu) significa "amigo/a".' },
+  { type:'dictation', title:'Dictado Auditivo 🔊', prompt:'Escucha la palabra y marca su escritura en Hangul:', display:'🔊 Escuchar palabra', audio:'어머니', answer:'어머니 (Madre)', choices:['어머니 (Madre)','아버지 (Padre)','선생님 (Profesor)','학생 (Estudiante)'], explain:'어머니 (eo-meo-ni) significa "madre / mamá".' }
+];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function nextQuizQuestion() {
+  quizAnswered = false;
+  const pool = quizFilter === 'all' ? QUIZ_POOL : QUIZ_POOL.filter(q => q.type === quizFilter);
+  let pick = pool[Math.floor(Math.random() * pool.length)];
+  if (currentQ && pool.length > 1 && pick.answer === currentQ.answer) {
+    pick = pool.find(q => q.answer !== currentQ.answer) || pick;
+  }
+  currentQ = pick;
+
+  const opts = shuffle(pick.choices);
+  const area = document.getElementById('quizArea');
+  area.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <span class="chip" style="background:var(--pink2);color:var(--pink-dark);font-weight:bold">${pick.title}</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="action" onclick="speakKorean('${pick.audio}', 0.95, false)">▶ Normal</button>
+        <button type="button" class="action" onclick="speakKorean('${pick.audio}', 0.42, true)">🐢 Lento</button>
+      </div>
+    </div>
+    <p style="font-size:16px;font-weight:bold;margin:14px 0 8px">${pick.prompt}</p>
+    <div class="big" style="font-size:${pick.type === 'dictation' ? '26px' : '44px'};cursor:pointer" onclick="speakKorean('${pick.audio}', 0.85)">${pick.display}</div>
+    <div id="quizChoices">
+      ${opts.map(c => `<button type="button" class="choice" onclick="answerQuiz(this, '${c.replace(/'/g, "\\'")}')">${c}</button>`).join('')}
+    </div>
+    <div id="quizFeedback"></div>
+    <div class="buttons" style="justify-content:flex-end;margin-top:16px">
+      <button type="button" class="primary" onclick="nextQuizQuestion()">Siguiente pregunta ➔</button>
+    </div>
+  `;
+
+  if (pick.type === 'dictation') {
+    setTimeout(() => speakKorean(pick.audio, 0.85), 250);
+  }
+}
+
+function answerQuiz(btn, selected) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  quizTotal++;
+
+  const isOk = selected === currentQ.answer;
+  document.querySelectorAll('#quizChoices .choice').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === currentQ.answer) b.classList.add('correct');
+    else if (b === btn && !isOk) b.classList.add('wrong');
+  });
+
+  if (isOk) {
+    quizCorrect++;
+    quizStreak++;
+  } else {
+    quizStreak = 0;
+  }
+
+  document.getElementById('statScore').textContent = `${quizCorrect} / ${quizTotal}`;
+  document.getElementById('statStreak').textContent = `${quizStreak} 🔥`;
+  const pct = Math.min(100, Math.round((quizCorrect / Math.max(quizTotal, 1)) * 100));
+  document.getElementById('statBar').style.width = `${pct}%`;
+  document.getElementById('statLevel').textContent = quizCorrect >= 10 ? 'Nivel: Lector Hangul 🌟' : quizCorrect >= 5 ? 'Nivel: Estudiante Activo ✨' : 'Nivel: Aprendiz Hangul';
+
+  document.getElementById('quizFeedback').innerHTML = `
+    <div class="note" style="border-left-color:${isOk ? 'var(--ok)' : 'var(--warn)'}">
+      <b style="color:${isOk ? 'var(--ok)' : 'var(--warn)'}">${isOk ? '¡Correcto! ♡' : 'No exactamente — La respuesta correcta es: ' + currentQ.answer}</b><br>
+      ${currentQ.explain}
+    </div>
+  `;
+  speakKorean(currentQ.audio, 0.85);
+}
+
+// ============================================================================
+// 10. PESTAÑA ESCUCHAR Y PRONUNCIAR (LABORATORIO GUIADO POR TEMAS)
+// ============================================================================
+const LAB_PHRASES = [
+  { cat:'Saludos', kr:'안녕하세요', pron:'an-nyeong-ha-se-yo', es:'Hola / Buenos días (formal)', tip:'Mantén un ritmo uniforme y sube ligeramente el tono en "요".' },
+  { cat:'Saludos', kr:'만나서 반갑습니다', pron:'man-na-seo ban-gam-seum-ni-da', es:'Mucho gusto en conocerte', tip:'Recuerda que 습니다 se pronuncia "seum-ni-da" por asimilación nasal.' },
+  { cat:'Saludos', kr:'안녕히 계세요', pron:'an-nyeong-hi gye-se-yo', es:'Adiós (a quien se queda)', tip:'Pronuncia suave la ㅎ de 히.' },
+  { cat:'Cortesía', kr:'감사합니다', pron:'gam-sa-ham-ni-da', es:'Muchas gracias', tip:'합 + 니 suena como "ham-ni-da".' },
+  { cat:'Cortesía', kr:'죄송합니다', pron:'joe-song-ham-ni-da', es:'Lo siento / Disculpe', tip:'La ㅇ de 송 es nasal ("ng").' },
+  { cat:'Cortesía', kr:'괜찮아요', pron:'gwaen-cha-na-yo', es:'Está bien / No pasa nada', tip:'La ㅎ de 찮 cae y la ㄴ salta: "gwaen-cha-na-yo".' },
+  { cat:'Vida diaria', kr:'한국어를 공부해요', pron:'han-gu-geo-reul gong-bu-hae-yo', es:'Estudio coreano', tip:'Enlaza 국 + 어 como "gu-geo".' },
+  { cat:'Vida diaria', kr:'오늘 날씨가 좋아요', pron:'o-neul nal-ssi-ga jo-a-yo', es:'Hoy hace buen tiempo', tip:'En 좋아요 la ㅎ final desaparece entre vocales ("jo-a-yo").' },
+  { cat:'Comida y café', kr:'맛있어요', pron:'ma-si-sseo-yo', es:'Está delicioso', tip:'Doble enlace silábico: 맛 + 있 + 어 → "ma-si-sseo-yo".' },
+  { cat:'Comida y café', kr:'아이스 아메리카노 주세요', pron:'a-i-seu a-me-ri-ka-no ju-se-yo', es:'Un americano helado, por favor', tip:'Separa claramente las vocales iniciales 아-이-스.' },
+  { cat:'Preguntas útiles', kr:'이거 얼마예요?', pron:'i-geo eol-ma-ye-yo?', es:'¿Cuánto cuesta esto?', tip:'Sube ligeramente la entonación al final por ser pregunta.' },
+  { cat:'Preguntas útiles', kr:'천천히 말해 주세요', pron:'cheon-cheon-hi mal-hae ju-se-yo', es:'Por favor, hable despacio', tip:'Frase imprescindible para conversar con nativos.' }
+];
+
+let activeLabCat = 'Saludos';
+let activeLabPhrase = LAB_PHRASES[0];
+
+function initLab() {
+  const cats = [...new Set(LAB_PHRASES.map(p => p.cat))];
+  const catBox = document.getElementById('labCategories');
+  catBox.innerHTML = cats.map(c => `
+    <button type="button" class="tab ${c === activeLabCat ? 'active' : ''}" onclick="setLabCategory('${c}')">${c}</button>
+  `).join('');
+  renderLabList();
+  selectLabPhrase(LAB_PHRASES[0]);
+}
+
+function setLabCategory(cat) {
+  activeLabCat = cat;
+  document.querySelectorAll('#labCategories .tab').forEach(b => {
+    b.classList.toggle('active', b.textContent === cat);
+  });
+  renderLabList();
+}
+
+function renderLabList() {
+  const listBox = document.getElementById('labPhraseList');
+  const items = LAB_PHRASES.filter(p => p.cat === activeLabCat);
+  listBox.innerHTML = items.map(p => `
+    <div class="phrase-card ${activeLabPhrase.kr === p.kr ? 'active-phrase' : ''}" onclick='selectLabPhrase(${JSON.stringify(p).replace(/'/g, "&apos;")})' style="cursor:pointer">
+      <div>
+        <div style="font-size:21px;font-weight:bold;color:var(--ink)">${p.kr}</div>
+        <div style="font-size:13px;color:var(--pink-dark);font-weight:bold">${p.pron}</div>
+        <div class="small">${p.es}</div>
+      </div>
+      <div style="display:flex;gap:6px" onclick="event.stopPropagation()">
+        <button type="button" class="action" onclick="speakKorean('${p.kr}', 0.95, false)" style="padding:8px 11px" title="Velocidad normal">▶</button>
+        <button type="button" class="action" onclick="speakKorean('${p.kr}', 0.42, true)" style="padding:8px 11px" title="Escuchar despacio">🐢</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectLabPhrase(p) {
+  activeLabPhrase = p;
+  document.getElementById('labCatLabel').textContent = p.cat.toUpperCase();
+  document.getElementById('labTargetKr').textContent = p.kr;
+  document.getElementById('labTargetPron').textContent = p.pron;
+  document.getElementById('labTargetEs').textContent = `"${p.es}"`;
+  document.getElementById('labFeedback').innerHTML = `<div class="note">💡 <b>Consejo del profesor:</b> ${p.tip}</div>`;
+  renderLabList();
+}
+
+// ============================================================================
+// 11. NAVEGACIÓN GENERAL E INICIALIZACIÓN
+// ============================================================================
+function switchTab(tabId) {
+  document.querySelectorAll('.tabs .tab[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+}
+
+document.querySelectorAll('.tabs .tab[data-tab]').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+document.querySelectorAll('[data-hcat]').forEach(btn => {
+  btn.addEventListener('click', () => renderHangulGrid(btn.dataset.hcat));
+});
+
+document.querySelectorAll('[data-qtype]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-qtype]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    quizFilter = btn.dataset.qtype;
+    nextQuizQuestion();
+  });
+});
+
+// Eventos pestaña Analizar
+document.getElementById('analyze').onclick = runAnalysis;
+document.getElementById('korean').addEventListener('input', runAnalysis);
+document.getElementById('clearInput').onclick = () => {
+  const inp = document.getElementById('korean');
+  inp.value = '';
+  inp.focus();
+  runAnalysis();
+};
+document.getElementById('toggleKbd').onclick = () => {
+  document.getElementById('hangulKeyboard').classList.toggle('open');
+};
+document.getElementById('listenNormal').onclick = () => speakKorean(document.getElementById('korean').value, 0.95, false);
+document.getElementById('listenSlow').onclick = () => speakKorean(document.getElementById('korean').value, 0.42, true);
+document.getElementById('stopAudioWord').onclick = stopAllAudio;
+document.getElementById('stopAudioLab').onclick = stopAllAudio;
+document.getElementById('speakRead').onclick = function() {
+  startMicPractice(document.getElementById('korean').value, document.getElementById('speechResult'), this);
+};
+document.getElementById('stopRead').onclick = () => { if (activeRec) activeRec.stop(); };
+
+// Eventos visor Hangul
+document.getElementById('drawerSpeakChar').onclick = () => {
+  const ch = selectedLetterObj.ch;
+  speakKorean(L.includes(ch) ? ch + '아' : ch, 0.85);
+};
+document.getElementById('drawerSpeakEx').onclick = () => speakKorean(selectedLetterObj.ex, 0.85);
+
+// Eventos Laboratorio
+document.getElementById('labPlayNormal').onclick = () => speakKorean(activeLabPhrase.kr, 0.95, false);
+document.getElementById('labPlaySlow').onclick = () => speakKorean(activeLabPhrase.kr, 0.42, true);
+document.getElementById('labMicBtn').onclick = function() {
+  startMicPractice(activeLabPhrase.kr, document.getElementById('labFeedback'), this);
+};
+
+// Render chips iniciales
+document.getElementById('exampleChips').innerHTML = QUICK_EXAMPLES.map(e => `
+  <button type="button" class="chip" onclick="document.getElementById('korean').value='${e.kr}';runAnalysis();speakKorean('${e.kr}',0.85)">
+    <b>${e.kr}</b> <span style="color:var(--muted);font-size:12px">(${e.es})</span>
+  </button>
+`).join('');
+
+// Inicializar todos los módulos
+renderHangulKeyboard();
+runAnalysis();
+renderHangulGrid('basicC');
+initSyllableBuilder();
+renderRules();
+nextQuizQuestion();
+initLab();
+</script>
+</body>
+</html>
